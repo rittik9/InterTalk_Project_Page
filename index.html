@@ -143,12 +143,6 @@
   .note { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
   .full { grid-column: 1 / -1; }
 
-  /* Poster */
-  .poster { display: grid; grid-template-columns: 300px 1fr; gap: 30px; align-items: center; }
-  .poster a.thumb img { border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(20, 30, 45, .12); transition: transform .15s ease; }
-  .poster a.thumb:hover img { transform: translateY(-2px); }
-  .poster ul { padding-left: 18px; margin: 10px 0 0; }
-  .poster li { margin: 4px 0; }
 
   /* BibTeX */
   .bib { position: relative; }
@@ -171,8 +165,6 @@
     header.hero { padding-top: 40px; }
     .cards, .vgrid, .tables, .tasks { grid-template-columns: 1fr; }
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .poster { grid-template-columns: 1fr; }
-    .poster a.thumb { max-width: 300px; margin: 0 auto; }
     .ilrow { grid-template-columns: 1fr; }
   }
 </style>
@@ -463,26 +455,6 @@
           </tbody>
         </table>
         <p class="note">Mean scores shown; standard deviations are in the paper. The survey form is in the supplementary material.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Poster -->
-<section id="poster">
-  <div class="wrap">
-    <h2>Poster</h2>
-    <div class="poster">
-      <a class="thumb" href="static/pdfs/InterTalk_poster.pdf" target="_blank" rel="noopener">
-        <img src="static/images/poster_thumb.jpg" alt="InterTalk BMVC 2026 poster" loading="lazy">
-      </a>
-      <div>
-        <p>A one-page summary of InterTalk: the problem, architecture, interleaving and causal attention, qualitative comparisons and all main results.</p>
-        <ul>
-          <li><a href="static/pdfs/InterTalk_poster.pdf" target="_blank" rel="noopener">Poster (PDF, A0)</a></li>
-          <li><a href="https://www.bmva-archive.org.uk/bmvc/2026/assets/papers/00384.pdf" target="_blank" rel="noopener">Paper (PDF)</a></li>
-          <li><a href="https://www.bmva-archive.org.uk/bmvc/2026/assets/supplemental/00384.zip" target="_blank" rel="noopener">Supplementary material (ZIP: PDF, user survey, videos)</a></li>
-        </ul>
       </div>
     </div>
   </div>
