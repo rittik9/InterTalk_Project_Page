@@ -42,12 +42,10 @@
   header.hero { padding: 64px 0 28px; text-align: center; }
   header.hero .wrap { max-width: 1080px; }
   header.hero h1 { max-width: 920px; margin-left: auto; margin-right: auto; }
-  .venue {
-    display: inline-block;
-    font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--accent); background: #e8f2f6;
-    padding: 4px 12px; border-radius: 999px; margin-bottom: 20px;
-  }
+  .venue-logo { display: inline-block; margin-bottom: 18px; }
+  .venue-logo img { height: 64px; width: auto; margin: 0 auto; }
+  .logos { display: flex; justify-content: center; align-items: center; gap: 36px; flex-wrap: wrap; margin: 14px 0 10px; }
+  .logos img { height: 54px; width: auto; }
   h1 {
     font-size: clamp(28px, 4.2vw, 42px);
     line-height: 1.2; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.01em;
@@ -183,7 +181,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="venue">BMVC 2026</div>
+    <a class="venue-logo" href="https://bmvc2026.bmva.org/" target="_blank" rel="noopener"><img src="static/images/logos/bmvc2026.png" alt="BMVC 2026"></a>
     <h1><span class="name">InterTalk</span>: 3D Multi-Round Dyadic Conversation Modeling with Interleaved Linear-Biased Pairwise Causal Attention</h1>
 
     <p class="authors">
@@ -197,6 +195,10 @@
       <span><sup>1</sup>International Institute of Information Technology Bangalore, India</span>
       <span><sup>2</sup>Openstream.ai, USA</span>
     </p>
+    <div class="logos">
+      <a href="https://www.iiitb.ac.in/" target="_blank" rel="noopener"><img src="static/images/logos/iiitb.png" alt="IIIT Bangalore"></a>
+      <a href="https://openstream.ai/" target="_blank" rel="noopener"><img src="static/images/logos/openstream.png" alt="Openstream.ai"></a>
+    </div>
     <p class="contact">rittik.panda@iiitb.ac.in</p>
 
     <div class="buttons">
@@ -227,7 +229,6 @@
         Your browser does not support HTML5 video. <a href="static/videos/presentation.mp4">Download the video</a>.
       </video>
     </div>
-    <p class="caption">Presentation video (3 min, with audio).</p>
   </div>
 </section>
 
@@ -493,15 +494,18 @@
     <h2>BibTeX</h2>
     <div class="bib">
       <button class="copy" type="button" onclick="copyBib(this)">Copy</button>
-<pre id="bibtext">@inproceedings{panda2026intertalk,
-  title     = {InterTalk: 3D Multi-Round Dyadic Conversation Modeling with
-               Interleaved Linear-Biased Pairwise Causal Attention},
-  author    = {Panda, Rittik and Choudhary, Divyam and Jayagopi, Dinesh Babu
-               and Tumuluri, Raj and Revang, Magnus},
-  booktitle = {Proceedings of the British Machine Vision Conference (BMVC)},
-  year      = {2026},
-  doi       = {10.5244/C.40.89},
-  url       = {https://bmvc2026.bmva.org/proceedings/papers/paper_00384/}
+<pre id="bibtext">@inproceedings{Panda_2026,
+  series     = {BMVC 2026},
+  title      = {InterTalk: 3D Multi-Round Dyadic Conversation Modeling with
+                Interleaved Linear-Biased Pairwise Causal Attention},
+  url        = {http://dx.doi.org/10.5244/C.40.89},
+  DOI        = {10.5244/c.40.89},
+  booktitle  = {Proceedings of the British Machine Vision Conference 2026},
+  publisher  = {British Machine Vision Association},
+  author     = {Panda, Rittik and Choudhary, Divyam and Jayagopi, Dinesh Babu
+                and Tumuluri, Raj and Revang, Magnus},
+  year       = {2026},
+  collection = {BMVC 2026}
 }</pre>
     </div>
   </div>
