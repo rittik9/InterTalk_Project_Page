@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InterTalk: 3D Multi-Round Dyadic Conversation Modeling | BMVC 2026</title>
+<meta name="description" content="InterTalk generates 3D facial motion for both people in a multi-round conversation from their two audio streams, using interleaved linear-biased pairwise causal attention. BMVC 2026.">
+<meta property="og:title" content="InterTalk: 3D Multi-Round Dyadic Conversation Modeling with Interleaved Linear-Biased Pairwise Causal Attention">
+<meta property="og:description" content="A unified, streaming-compatible model for 3D dyadic conversation, standalone speaking, and non-verbal listening from audio alone. BMVC 2026.">
+<meta property="og:image" content="static/images/overview.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --ink: #1c2430;
+    --muted: #5b6676;
+    --line: #e3e7ed;
+    --soft: #f5f7fa;
+    --accent: #1f6f8b;
+    --accent-dark: #17566c;
+    --speaker-b: #a3264f;
+    --maxw: 960px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img, video { max-width: 100%; display: block; }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Header ---------- */
+  header.hero { padding: 64px 0 28px; text-align: center; }
+  header.hero .wrap { max-width: 1080px; }
+  header.hero h1 { max-width: 920px; margin-left: auto; margin-right: auto; }
+  .venue {
+    display: inline-block;
+    font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); background: #e8f2f6;
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 20px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.2vw, 42px);
+    line-height: 1.2; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  h1 .name { color: var(--accent); }
+  .subtitle { font-size: clamp(17px, 2.2vw, 21px); color: var(--muted); margin: 0 0 26px; font-weight: 400; }
+  .authors { font-size: 18px; margin: 0 0 6px; }
+  .authors span { white-space: nowrap; margin: 0 9px; }
+  .authors sup, .affil sup { color: var(--muted); font-size: 11px; }
+  .affil { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  .affil span { margin: 0 10px; white-space: nowrap; }
+  .contact { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px; border-radius: 999px;
+    background: var(--ink); color: #fff; font-size: 15px; font-weight: 500;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .btn:hover { background: #334055; text-decoration: none; transform: translateY(-1px); }
+  .btn svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
+  .btn.outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.outline:hover { background: var(--soft); }
+
+  /* ---------- Sections ---------- */
+  section { padding: 40px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: 27px; margin: 0 0 20px; text-align: center; font-weight: 700; letter-spacing: -0.01em; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 19px; text-align: center; color: #333d4b; max-width: 820px; margin: 0 auto; }
+  .justify { text-align: justify; hyphens: auto; }
+  .caption { font-size: 14.5px; color: var(--muted); margin-top: 10px; text-align: center; }
+
+  .video-frame {
+    position: relative; border-radius: 12px; overflow: hidden;
+    background: #000; box-shadow: 0 10px 30px rgba(20, 30, 45, .14);
+  }
+  .video-frame video { width: 100%; height: auto; }
+
+  .figure { margin: 22px 0 6px; }
+  .figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+
+  /* Contribution cards */
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 8px; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .card h4 { margin: 0 0 6px; font-size: 16.5px; }
+  .card p { margin: 0; font-size: 15.5px; color: #3a4554; }
+
+  /* Three tasks */
+  .tasks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 0; }
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+  .task .inputs { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; color: var(--muted); }
+  .task .out { font-weight: 600; margin-top: 4px; }
+  .a { color: var(--accent); font-weight: 600; }
+  .b { color: var(--speaker-b); font-weight: 600; }
+
+  /* Interleaving illustration */
+  .interleave { margin: 18px auto 4px; max-width: 720px; font-size: 15px; }
+  .ilrow { display: grid; grid-template-columns: 130px 1fr; align-items: center; margin: 6px 0; }
+  .ilrow .lbl { color: var(--muted); }
+  .tok { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .tok i {
+    font-style: normal; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px; min-width: 32px; text-align: center; padding: 3px 6px; border-radius: 5px; color: #fff;
+  }
+  .tok .ta { background: var(--accent); }
+  .tok .tb { background: var(--speaker-b); }
+  .tok .tl { background: #e9edf2; color: var(--ink); }
+  .tok .gap { background: transparent; color: var(--muted); min-width: 18px; padding: 3px 0; }
+
+  /* Video grid */
+  .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .vgrid h3 { margin: 0 0 8px; font-size: 17px; }
+  .vgrid p { font-size: 15px; color: var(--muted); margin: 8px 0 0; }
+  .vgrid .video-frame { border-radius: 10px; box-shadow: 0 6px 18px rgba(20, 30, 45, .12); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 6px 0 26px; }
+  .stat { text-align: center; padding: 16px 10px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+  .stat .num { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .stat .lbl { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+
+  /* Tables */
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .tbl-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  caption { caption-side: top; text-align: left; font-weight: 600; font-size: 15.5px; padding-bottom: 8px; color: var(--ink); }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-weight: 600; color: var(--muted); border-bottom: 1.5px solid #c9d0d9; }
+  tr.ours td { background: #eef6f9; font-weight: 600; }
+  tr.group td { color: var(--muted); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; background: none; font-weight: 600; padding-top: 12px; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .full { grid-column: 1 / -1; }
+
+  /* Poster */
+  .poster { display: grid; grid-template-columns: 300px 1fr; gap: 30px; align-items: center; }
+  .poster a.thumb img { border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(20, 30, 45, .12); transition: transform .15s ease; }
+  .poster a.thumb:hover img { transform: translateY(-2px); }
+  .poster ul { padding-left: 18px; margin: 10px 0 0; }
+  .poster li { margin: 4px 0; }
+
+  /* BibTeX */
+  .bib { position: relative; }
+  pre {
+    background: var(--soft); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: #fff; border-radius: 6px;
+    font-size: 13px; padding: 4px 10px; cursor: pointer; color: var(--ink);
+  }
+  .copy:hover { background: var(--soft); }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 14px; text-align: center; }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    header.hero { padding-top: 40px; }
+    .cards, .vgrid, .tables, .tasks { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .poster { grid-template-columns: 1fr; }
+    .poster a.thumb { max-width: 300px; margin: 0 auto; }
+    .ilrow { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="venue">BMVC 2026</div>
+    <h1><span class="name">InterTalk</span>: 3D Multi-Round Dyadic Conversation Modeling with Interleaved Linear-Biased Pairwise Causal Attention</h1>
+
+    <p class="authors">
+      <span>Rittik Panda<sup>1</sup></span>
+      <span>Divyam Choudhary<sup>1</sup></span>
+      <span>Dinesh Babu Jayagopi<sup>1</sup></span>
+      <span>Raj Tumuluri<sup>2</sup></span>
+      <span>Magnus Revang<sup>2</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>International Institute of Information Technology Bangalore, India</span>
+      <span><sup>2</sup>Openstream.ai, USA</span>
+    </p>
+    <p class="contact">rittik.panda@iiitb.ac.in</p>
+
+    <div class="buttons">
+      <a class="btn" href="https://www.bmva-archive.org.uk/bmvc/2026/assets/papers/00384.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>Paper</a>
+      <a class="btn" href="https://www.bmva-archive.org.uk/bmvc/2026/assets/supplemental/00384.zip" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>Supplementary</a>
+      <a class="btn" href="#video">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Video</a>
+      <a class="btn" href="static/pdfs/InterTalk_poster.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M21 3H3v18h18V3zM8 17H6v-6h2v6zm5 0h-2V7h2v10zm5 0h-2v-4h2v4z"/></svg>Poster</a>
+      <a class="btn outline" href="https://bmvc2026.bmva.org/proceedings/papers/paper_00384/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zM5 13.2v4L12 21l7-3.8v-4L12 17l-7-3.8z"/></svg>BMVC Proceedings</a>
+      <a class="btn outline" href="https://doi.org/10.5244/C.40.89" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>DOI</a>
+      <a class="btn outline" href="#bibtex">
+        <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<!-- Main video -->
+<section id="video" style="border-top:none; padding-top:20px;">
+  <div class="wrap">
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="static/images/presentation_thumb.jpg">
+        <source src="static/videos/presentation.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. <a href="static/videos/presentation.mp4">Download the video</a>.
+      </video>
+    </div>
+    <p class="caption">Presentation video (3 min, with audio).</p>
+  </div>
+</section>
+
+<!-- TL;DR -->
+<section>
+  <div class="wrap">
+    <p class="lead">
+      <strong>InterTalk</strong> generates 3D facial motion for <em>both</em> people in a multi-round conversation,
+      using only their two audio streams. One causal, streaming-compatible model captures speaking, listening,
+      backchannels, overlaps and turn-taking, and it runs at about <strong>16–22&nbsp;FPS</strong> in real time.
+    </p>
+  </div>
+</section>
+
+<!-- Abstract -->
+<section id="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <p class="justify">
+      Realistic 3D conversational avatars require modeling not only accurate speech-driven animation, but also natural
+      conversational dynamics such as turn-taking, non-verbal feedback, backchannels, overlaps, pauses, and seamless role
+      transitions for coherent multi-round interactions. However, most existing methods model speaking and listening
+      behaviors independently, limiting conversational realism by overlooking these key interaction dynamics. Only a few
+      recent approaches jointly model conversational interactions to capture these dynamics, but they rely on additional
+      motion inputs and non-causal processing, limiting them to offline settings. To address these limitations, we present
+      <strong>InterTalk</strong>, a unified framework for 3D multi-round dyadic conversational facial motion generation from
+      dual audio streams without requiring additional motion inputs. InterTalk jointly models speaking, listening, and other
+      conversational dynamics within a single streaming-compatible causal architecture. At its core, InterTalk introduces
+      cross-speaker token interleaving with temporal coupling of adjacent tokens to enable efficient modeling of
+      inter-speaker coordination and seamless role transitions. We further propose linear-biased pairwise causal attention
+      to enforce causality while improving long-range generalization. When trained on dyadic conversational data, InterTalk
+      supports three tasks: multi-round dyadic conversation, standalone speaking, and non-verbal listening behavior
+      generation, all at inference, within a single architecture, without retraining or architectural modification.
+      Extensive experiments on DualTalk, MEAD, and ViCo datasets demonstrate state-of-the-art performance across all three
+      tasks, showing that InterTalk not only improves conversational realism by capturing key interaction dynamics but also
+      strengthens standalone speaking and non-verbal listening behavior generation.
+    </p>
+  </div>
+</section>
+
+<!-- Contributions -->
+<section id="contributions">
+  <div class="wrap">
+    <h2>Contributions</h2>
+    <div class="cards">
+      <div class="card">
+        <h4>Audio in, two 3D faces out</h4>
+        <p>We generate both speakers' FLAME motion from two audio streams alone. Prior 3D dyadic methods also need one speaker's motion as input.</p>
+      </div>
+      <div class="card">
+        <h4>Cross-speaker token interleaving</h4>
+        <p>Same-timestep tokens from both speakers sit side by side and share a learnable timestep embedding, which makes cross-speaker coordination easy to learn.</p>
+      </div>
+      <div class="card">
+        <h4>Linear-biased pairwise causal attention</h4>
+        <p>A pairwise causal mask with an ALiBi-style distance penalty keeps generation strictly causal for streaming and generalizes to long, out-of-distribution sequences.</p>
+      </div>
+      <div class="card">
+        <h4>One model, three tasks</h4>
+        <p>The same trained model handles dyadic conversation, standalone speaking and non-verbal listening, with no retraining or architectural change.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Method -->
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="justify">
+      InterTalk is trained in two stages. In <strong>Stage&nbsp;1 (Reconstruction)</strong>, a Motion-VAE learns an
+      identity-invariant, stochastic latent space of speaking and listening motion (56 FLAME parameters per frame:
+      expression, head pose and jaw). In <strong>Stage&nbsp;2 (Mapping)</strong>, HuBERT features from both audio streams
+      are interleaved, coupled in time, and passed through 12 InterTalk Transformer layers. The output is
+      de-interleaved into per-speaker motion priors, which the frozen VAE decoder turns into FLAME parameters for each speaker.
+    </p>
+    <div class="figure">
+      <img src="static/images/overview.png" alt="InterTalk architecture: a Motion-VAE reconstruction stage and an audio-to-motion mapping stage with interleaving, temporal coupling and 12 InterTalk Transformer layers." loading="lazy">
+      <p class="caption">Overview of InterTalk: Motion-VAE reconstruction (top) and dyadic audio-to-motion mapping (bottom).</p>
+    </div>
+
+    <h3>Interleaving and temporal coupling</h3>
+    <p class="justify">
+      Tokens from the same timestep of speaker <span class="a">A</span> and speaker <span class="b">B</span> are placed next
+      to each other, and both receive the same learnable timestep embedding. This puts co-temporal tokens close together,
+      so attention can link one person's speech to the other's listening reactions without having to discover the
+      alignment on its own.
+    </p>
+    <div class="interleave" aria-hidden="true">
+      <div class="ilrow"><span class="lbl">Speaker A</span><span class="tok"><i class="ta">a₁</i><i class="ta">a₂</i><i class="ta">a₃</i><i class="gap">…</i><i class="ta">a<sub>T</sub></i></span></div>
+      <div class="ilrow"><span class="lbl">Speaker B</span><span class="tok"><i class="tb">b₁</i><i class="tb">b₂</i><i class="tb">b₃</i><i class="gap">…</i><i class="tb">b<sub>T</sub></i></span></div>
+      <div class="ilrow"><span class="lbl">Interleaved</span><span class="tok"><i class="ta">a₁</i><i class="tb">b₁</i><i class="ta">a₂</i><i class="tb">b₂</i><i class="ta">a₃</i><i class="tb">b₃</i><i class="gap">…</i><i class="ta">a<sub>T</sub></i><i class="tb">b<sub>T</sub></i></span></div>
+      <div class="ilrow"><span class="lbl">Shared timestep</span><span class="tok"><i class="tl">l₁</i><i class="tl">l₁</i><i class="tl">l₂</i><i class="tl">l₂</i><i class="tl">l₃</i><i class="tl">l₃</i><i class="gap">…</i><i class="tl">l<sub>T</sub></i><i class="tl">l<sub>T</sub></i></span></div>
+    </div>
+
+    <h3>Pairwise causal attention with linear bias</h3>
+    <p class="justify">
+      Each token pair can attend only to the same or earlier pairs, never to the future, so the model can run on live
+      streams one frame-pair at a time. Both tokens of a pair receive the same linear penalty, which grows with temporal distance.
+      Each of the 8 heads uses a different fixed slope (2<sup>−1</sup>…2<sup>−8</sup>), so different heads attend over
+      different time scales and the model generalizes better to long inputs.
+    </p>
+    <div class="figure">
+      <img src="static/images/transformer.png" alt="InterTalk Transformer module (left) and the head-specific pairwise causal mask with linear bias (right)." loading="lazy">
+      <p class="caption">InterTalk Transformer module (left) and the pairwise causal mask with linear bias (right); <em>m</em> is the head-specific slope.</p>
+    </div>
+
+    <h3>One model, three tasks</h3>
+    <p>At inference time, a blank (silent) audio stream stands in for the missing speaker:</p>
+    <div class="tasks">
+      <div class="task"><div class="inputs"><span class="a">real</span> + <span class="b">real</span></div><div class="out">Dyadic conversation</div></div>
+      <div class="task"><div class="inputs"><span class="a">real</span> + blank → <span class="a">real</span></div><div class="out">Standalone speaking</div></div>
+      <div class="task"><div class="inputs">real + <span class="b">blank</span> → <span class="b">blank</span></div><div class="out">Non-verbal listening</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Supplementary videos -->
+<section id="results-video">
+  <div class="wrap">
+    <h2>Results</h2>
+    <div class="vgrid">
+      <div>
+        <h3>Out-of-distribution conversations</h3>
+        <div class="video-frame">
+          <video controls preload="metadata" playsinline poster="static/images/ood_outputs_thumb.jpg">
+            <source src="static/videos/ood_outputs.mp4" type="video/mp4">
+          </video>
+        </div>
+        <p>Multi-round dyadic conversations generated from unseen audio.</p>
+      </div>
+      <div>
+        <h3>Multilingual conversations</h3>
+        <div class="video-frame">
+          <video controls preload="metadata" playsinline poster="static/images/multilingual_outputs_thumb.jpg">
+            <source src="static/videos/multilingual_outputs.mp4" type="video/mp4">
+          </video>
+        </div>
+        <p>Dyadic conversations generated from multilingual audio.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:36px;">Conversational dynamics</h3>
+    <p class="justify">
+      Speaker B says <em>"that's pretty much"</em> and Speaker A backchannels <em>"okay"</em>. InterTalk speakers turn toward
+      each other and respond to one another, while DualTalk's speakers move largely independently. At t<sub>6</sub>–t<sub>7</sub>,
+      InterTalk shows a clear lip pout for the "o" in "okay", followed by relaxation on "kay".
+    </p>
+    <div class="figure">
+      <img src="static/images/qual_conversation.jpg" alt="Qualitative comparison of Rendered GT, DualTalk and InterTalk over seven timesteps of a dyadic exchange." loading="lazy">
+      <p class="caption">Qualitative comparison of conversational dynamics: rendered ground truth, DualTalk (DT) and InterTalk (IT).</p>
+    </div>
+
+    <h3>Speaking behavior</h3>
+    <p class="justify">
+      For <em>"moment of truth"</em>, InterTalk gives each phoneme its own mouth shape: closed lips for <em>m</em>, rounded
+      apertures for <em>o</em>, a light labiodental constriction for <em>f</em>, and a tighter round for <em>u</em>.
+      DualTalk's mouth stays exaggerated and nearly static across these phonemes.
+    </p>
+    <div class="figure" style="max-width:720px; margin-left:auto; margin-right:auto;">
+      <img src="static/images/qual_speaking.jpg" alt="Phoneme-level comparison of speaking behavior for the phrase 'moment of truth'." loading="lazy">
+      <p class="caption">Qualitative comparison of speaking behavior.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Quantitative -->
+<section id="quantitative">
+  <div class="wrap">
+    <h2>Quantitative Results</h2>
+
+    <div class="stats">
+      <div class="stat"><div class="num">3</div><div class="lbl">tasks, one model</div></div>
+      <div class="stat"><div class="num">16–22</div><div class="lbl">real-time FPS<br>(single A6000 Ada)</div></div>
+      <div class="stat"><div class="num">44.9%</div><div class="lbl">overall preference<br>in user study</div></div>
+      <div class="stat"><div class="num">−9%</div><div class="lbl">mesh vertex error vs.<br>best 3DMEAD baseline</div></div>
+    </div>
+
+    <div class="tables">
+      <div class="tbl-wrap">
+        <table>
+          <caption>Speaking behavior: 3DMEAD</caption>
+          <thead><tr><th>Method</th><th>MVE ↓</th><th>LVE ↓</th><th>FDD ↓</th></tr></thead>
+          <tbody>
+            <tr><td>EMOTE</td><td>1.42</td><td>1.28</td><td>6.78</td></tr>
+            <tr><td>ProbTalk3D</td><td>1.48</td><td>0.85</td><td>5.15</td></tr>
+            <tr><td>DEEPTalk</td><td>1.54</td><td>0.99</td><td>4.43</td></tr>
+            <tr><td>U3D</td><td>1.30</td><td>0.68</td><td>6.90</td></tr>
+            <tr class="ours"><td>InterTalk</td><td>1.18</td><td>0.64</td><td>5.23</td></tr>
+          </tbody>
+        </table>
+        <p class="note">MVE ×10<sup>−3</sup>, LVE ×10<sup>−4</sup>, FDD ×10<sup>−7</sup>.</p>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>Non-verbal listening: 3DViCo (EMICA)</caption>
+          <thead><tr><th>Method</th><th>FD exp ↓</th><th>P-FD exp ↓</th><th>MSE exp ↓</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="4">Test</td></tr>
+            <tr><td>DualTalk</td><td>10.724</td><td>10.724</td><td>0.214</td></tr>
+            <tr class="ours"><td>InterTalk</td><td>7.293</td><td>7.771</td><td>0.190</td></tr>
+            <tr class="group"><td colspan="4">Out-of-distribution</td></tr>
+            <tr><td>DualTalk</td><td>13.600</td><td>13.600</td><td>0.272</td></tr>
+            <tr class="ours"><td>InterTalk</td><td>9.719</td><td>10.094</td><td>0.223</td></tr>
+          </tbody>
+        </table>
+        <p class="note">InterTalk also improves on jaw + pose for every metric.</p>
+      </div>
+
+      <div class="tbl-wrap full">
+        <table>
+          <caption>Dyadic conversation: DualTalk dataset (test split, selected metrics)</caption>
+          <thead><tr><th>Method</th><th>Motion input?</th><th>FD jaw ↓</th><th>FD pose ↓</th><th>P-FD jaw ↓</th><th>P-FD pose ↓</th><th>MSE jaw ↓</th><th>rPCC jaw ↓</th></tr></thead>
+          <tbody>
+            <tr><td>DualTalk (DT)</td><td>yes</td><td>1.90</td><td>3.83</td><td>1.97</td><td>3.97</td><td>1.04</td><td>1.37</td></tr>
+            <tr><td>DualTalk, audio only (DT-2A)</td><td>no</td><td>10.00</td><td>8.56</td><td>10.00</td><td>8.56</td><td>3.33</td><td>2.60</td></tr>
+            <tr class="ours"><td>InterTalk (IT-ALiBi)</td><td>no</td><td>1.50</td><td>3.64</td><td>1.56</td><td>3.76</td><td>0.93</td><td>1.20</td></tr>
+          </tbody>
+        </table>
+        <p class="note">InterTalk outperforms DualTalk on jaw and pose even though DualTalk also receives one speaker's ground-truth motion. Full results, OOD split and ablations are in Table 1 of the paper.</p>
+      </div>
+
+      <div class="tbl-wrap full">
+        <table>
+          <caption>Perceptual user study (41 participants, 20 OOD triplets, 5-point Likert)</caption>
+          <thead><tr><th>Method</th><th>Lip sync ↑</th><th>Pose ↑</th><th>Expression ↑</th><th>Visual quality ↑</th><th>Engagement ↑</th><th>Preferred ↑</th></tr></thead>
+          <tbody>
+            <tr><td>Rendered GT</td><td>2.99</td><td>2.67</td><td>2.95</td><td>2.77</td><td>2.89</td><td>18.5%</td></tr>
+            <tr><td>DualTalk</td><td>3.56</td><td>3.47</td><td>3.43</td><td>3.55</td><td>3.58</td><td>36.6%</td></tr>
+            <tr class="ours"><td>InterTalk</td><td>3.73</td><td>3.70</td><td>3.63</td><td>3.78</td><td>3.68</td><td>44.9%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Mean scores shown; standard deviations are in the paper. The survey form is in the supplementary material.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Poster -->
+<section id="poster">
+  <div class="wrap">
+    <h2>Poster</h2>
+    <div class="poster">
+      <a class="thumb" href="static/pdfs/InterTalk_poster.pdf" target="_blank" rel="noopener">
+        <img src="static/images/poster_thumb.jpg" alt="InterTalk BMVC 2026 poster" loading="lazy">
+      </a>
+      <div>
+        <p>A one-page summary of InterTalk: the problem, architecture, interleaving and causal attention, qualitative comparisons and all main results.</p>
+        <ul>
+          <li><a href="static/pdfs/InterTalk_poster.pdf" target="_blank" rel="noopener">Poster (PDF, A0)</a></li>
+          <li><a href="https://www.bmva-archive.org.uk/bmvc/2026/assets/papers/00384.pdf" target="_blank" rel="noopener">Paper (PDF)</a></li>
+          <li><a href="https://www.bmva-archive.org.uk/bmvc/2026/assets/supplemental/00384.zip" target="_blank" rel="noopener">Supplementary material (ZIP: PDF, user survey, videos)</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section id="bibtex">
+  <div class="wrap">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" type="button" onclick="copyBib(this)">Copy</button>
+<pre id="bibtext">@inproceedings{panda2026intertalk,
+  title     = {InterTalk: 3D Multi-Round Dyadic Conversation Modeling with
+               Interleaved Linear-Biased Pairwise Causal Attention},
+  author    = {Panda, Rittik and Choudhary, Divyam and Jayagopi, Dinesh Babu
+               and Tumuluri, Raj and Revang, Magnus},
+  booktitle = {Proceedings of the British Machine Vision Conference (BMVC)},
+  year      = {2026},
+  doi       = {10.5244/C.40.89},
+  url       = {https://bmvc2026.bmva.org/proceedings/papers/paper_00384/}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 2026 The authors. Work from IIIT Bangalore and Openstream.ai.
+  </div>
+</footer>
+
+<script>
+  function copyBib(btn) {
+    const text = document.getElementById('bibtext').innerText;
+    const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done);
+    else {
+      const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t);
+      t.select(); document.execCommand('copy'); t.remove(); done();
+    }
+  }
+</script>
+</body>
+</html>
